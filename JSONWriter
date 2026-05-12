@@ -1,0 +1,131 @@
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.FileWriter;
+import java.io.IOException;
+
+/**
+ * This class provides static methods to convert Cart, Menu, and Customer 
+ * objects into structured JSON files.
+ */
+public class JSONWriter
+{
+
+    /**
+     * Exports a Cart object to a JSON file, including nested item details
+     * for every entry in the cart.
+     *
+     * @param cart     The Cart object to be exported.
+     * @param fileName The path and name of the file to be created.
+     */
+    public static void writeCartToJSON(Cart cart, String fileName)
+    {
+
+        JSONObject cartJSON = new JSONObject();
+
+        cartJSON.put("cartID", cart.getID());
+        cartJSON.put("totalCost", cart.getTotalCost());
+        cartJSON.put("paidStatus", cart.getPaidStatus());
+        cartJSON.put("deliveryStatus", cart.getDeliveryStatus());
+        cartJSON.put("phoneNum", cart.getPhoneNum());
+
+        JSONArray entriesArray = new JSONArray();
+
+        for (Entry e : cart.getItemList())
+        {
+            JSONObject entryJSON = new JSONObject();
+
+            entryJSON.put("entryID", e.getID());
+
+            // Nested Item Object: Groups MenuItem attributes together
+            JSONObject itemJSON = new JSONObject();
+            itemJSON.put("name", e.getItem().getMenuName());
+            itemJSON.put("price", e.getItem().getPrice());
+            itemJSON.put("menuNumber", e.getItem().getMenuNumber());
+            itemJSON.put("type", e.getItem().getMenuType());
+            itemJSON.put("spiceLevel", e.getItem().getSpiceLevel());
+
+            entryJSON.put("item", itemJSON);
+
+            entryJSON.put("quantity", e.getQuantity());
+            entryJSON.put("date", e.getDate());
+            entryJSON.put("cost", e.getCost());
+
+            entriesArray.put(entryJSON);
+        }
+
+        cartJSON.put("entries", entriesArray);
+
+        writeToFile(cartJSON, fileName);
+    }
+
+    /**
+     * Exports the full Menu list to a JSON file.
+     *
+     * @param menu     The Menu object containing the list of MenuItems.
+     * @param fileName The path and name of the file to be created.
+     */
+    public static void writeMenuToJSON(Menu menu, String fileName)
+    {
+
+        JSONObject menuJSON = new JSONObject();
+        JSONArray itemsArray = new JSONArray();
+
+        for (MenuItem item : menu.getMenuList())
+        {
+            JSONObject itemJSON = new JSONObject();
+
+            itemJSON.put("menuName", item.getMenuName());
+            itemJSON.put("price", item.getPrice());
+            itemJSON.put("menuNumber", item.getMenuNumber());
+            itemJSON.put("type", item.getMenuType());
+            itemJSON.put("spiceLevel", item.getSpiceLevel());
+
+            itemsArray.put(itemJSON);
+        }
+
+        menuJSON.put("menuItems", itemsArray);
+
+        writeToFile(menuJSON, fileName);
+    }
+
+    /**
+     * Exports a Customer's profile and account status to a JSON file.
+     *
+     * @param customer The Customer object to be exported.
+     * @param fileName The path and name of the file to be created.
+     */
+    public static void writeCustomerToJSON(Customer customer, String fileName)
+    {
+
+        JSONObject customerJSON = new JSONObject();
+
+        customerJSON.put("name", customer.getName());
+        customerJSON.put("customerID", customer.getCustomerID());
+        customerJSON.put("phoneNumber", customer.getPhoneNumber());
+        customerJSON.put("address", customer.getAddress());
+        customerJSON.put("paymentMethod", customer.getPaymentMethod());
+        customerJSON.put("outstandingBalance", customer.getOutstandingBalance());
+
+        writeToFile(customerJSON, fileName);
+    }
+
+    /**
+     * Internal helper method to handle the physical file writing process.
+     *
+     * @param obj      The JSONObject to be written to the file.
+     * @param fileName The destination file path.
+     */
+    private static void writeToFile(JSONObject obj, String fileName)
+    {
+
+        try (FileWriter file = new FileWriter(fileName))
+        {
+            file.write(obj.toString(4));
+            file.close();
+        }
+        catch (IOException e)
+        {
+            System.out.println("Error writing JSON file: " + e.getMessage());
+        }
+    }
+}
